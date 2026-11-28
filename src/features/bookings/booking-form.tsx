@@ -50,7 +50,7 @@ export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, 
       const fromKey = toLocalDateString(from);
       if (key < fromKey) return true;
       if (key === fromKey) return false;
-      if ((day.getTime() - from.getTime()) / DAY_MS > MAX_NIGHTS) return true;
+      if (Math.round((day.getTime() - from.getTime()) / DAY_MS) > MAX_NIGHTS) return true;
       return booked.some((r) => r.from < key && r.to > fromKey);
     }
 

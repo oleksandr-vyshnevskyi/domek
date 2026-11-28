@@ -17,6 +17,7 @@ export async function getBookedRanges(listingId: number) {
     orderBy: { startDate: "asc" },
   });
 }
+
 export async function hasOverlap(
   listingId: number,
   startDate: Date,
@@ -33,6 +34,7 @@ export async function hasOverlap(
   });
   return count > 0;
 }
+
 export async function getGuestBookings(guestId: string) {
   return prisma.booking.findMany({
     where: { guestId },

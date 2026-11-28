@@ -6,3 +6,8 @@ export const BOOKING_STATUS: Record<BookingStatus, { label: string; className: s
   REJECTED: { label: "Odrzucona", className: "bg-subtle text-muted-foreground" },
   CANCELLED: { label: "Anulowana", className: "bg-subtle text-muted-foreground" },
 };
+
+export const PAST_STATUS = {
+  CONFIRMED: { label: "Zakończona", className: "bg-subtle text-muted-foreground" },
+  PENDING: { label: "Wygasła", className: "bg-subtle text-muted-foreground" },
+};

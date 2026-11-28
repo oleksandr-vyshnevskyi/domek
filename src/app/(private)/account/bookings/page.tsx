@@ -4,13 +4,18 @@ import Image from "next/image";
 import { requireUser } from "@/lib/session";
 import { ACTIVE_STATUSES, getGuestBookings } from "@/lib/data/bookings";
 import { cancelBooking } from "@/features/bookings/actions";
-import { BOOKING_STATUS } from "@/features/bookings/booking-status";
+import { BOOKING_STATUS, PAST_STATUS } from "@/features/bookings/booking-status";
 import { formatBookingDate } from "@/lib/dates";
 
 type GuestBooking = Awaited<ReturnType<typeof getGuestBookings>>[number];
 
-function BookingCard({ booking, canCancel }: { booking: GuestBooking; canCancel: boolean }) {
-  const status = BOOKING_STATUS[booking.status];
+type BookingCardProps = { booking: GuestBooking; canCancel: boolean; isPast: boolean };
+
+function BookingCard({ booking, canCancel, isPast }: BookingCardProps) {
+  const status =
+    isPast && (booking.status === "CONFIRMED" || booking.status === "PENDING")
+      ? PAST_STATUS[booking.status]
+      : BOOKING_STATUS[booking.status];
 
   return (
     <li className="flex flex-col gap-4 rounded-card border border-border bg-card p-4 sm:flex-row sm:items-center">
@@ -82,7 +87,7 @@ async function GuestBookings() {
         {upcoming.length > 0 ? (
           <ul className="flex flex-col gap-3">
             {upcoming.map((b) => (
-              <BookingCard key={b.id} booking={b} canCancel={b.startDate > today} />
+              <BookingCard key={b.id} booking={b} canCancel={b.startDate > today} isPast={false} />
             ))}
           </ul>
         ) : (
@@ -95,7 +100,7 @@ async function GuestBookings() {
           <h2 className="text-[22px]">Historia</h2>
           <ul className="flex flex-col gap-3">
             {history.map((b) => (
-              <BookingCard key={b.id} booking={b} canCancel={false} />
+              <BookingCard key={b.id} booking={b} canCancel={false} isPast={b.endDate <= today} />
             ))}
           </ul>
         </section>
