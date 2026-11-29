@@ -1,3 +1,5 @@
+import { plural } from "@/lib/plural";
+
 export function toDateString(date: Date) {
   return date.toISOString().slice(0, 10);
 }
@@ -14,11 +16,7 @@ export function formatShortDate(date: Date) {
 }
 
 export function pluralNights(count: number) {
-  if (count === 1) return "noc";
-  const lastTwo = count % 100;
-  const last = count % 10;
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return "noce";
-  return "nocy";
+  return plural(count, "noc", "noce", "nocy");
 }
 
 export function formatBookingDate(date: Date) {

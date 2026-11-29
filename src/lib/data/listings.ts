@@ -42,3 +42,36 @@ export async function getAllListings() {
     orderBy: { id: "desc" },
   });
 }
+
+export async function getPopularListings(limit = 4) {
+  return prisma.listing.findMany({
+    where: { status: ListingStatus.ACTIVE },
+    orderBy: [{ bookings: { _count: "desc" } }, { id: "asc" }],
+    take: limit,
+  });
+}
+
+export async function getCityStats() {
+  const listings = await prisma.listing.findMany({
+    where: { status: ListingStatus.ACTIVE },
+    select: { city: true, images: true },
+    orderBy: { id: "asc" },
+  });
+
+  const stats = new Map<string, { city: string; count: number; image: string | null }>();
+  for (const listing of listings) {
+    const current = stats.get(listing.city);
+    if (current) {
+      current.count += 1;
+      current.image ??= listing.images[0] ?? null;
+    } else {
+      stats.set(listing.city, {
+        city: listing.city,
+        count: 1,
+        image: listing.images[0] ?? null,
+      });
+    }
+  }
+
+  return [...stats.values()].sort((a, b) => b.count - a.count || a.city.localeCompare(b.city, "pl"));
+}
