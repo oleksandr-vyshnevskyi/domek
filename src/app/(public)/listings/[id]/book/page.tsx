@@ -44,7 +44,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           pricePerNight={listing.pricePerNight}
           cleaningFee={listing.cleaningFee}
           maxGuests={listing.maxGuests}
-          booked={booked}
+          initialBooked={booked}
         />
       )}
     </div>

@@ -7,26 +7,39 @@ import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useQueryClient } from "@tanstack/react-query";
 import { createBooking, type BookingState } from "@/features/bookings/actions";
+import {
+  availabilityKey,
+  useAvailability,
+  type BookedRange,
+} from "@/features/bookings/use-availability";
 import { formatShortDate, pluralNights, toLocalDateString } from "@/lib/dates";
-
-type BookedRange = { from: string; to: string };
 
 type Props = {
   listingId: number;
   pricePerNight: number;
   cleaningFee: number;
   maxGuests: number;
-  booked: BookedRange[];
+  initialBooked: BookedRange[];
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_NIGHTS = 30;
 const initialState: BookingState = {};
 
-export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, booked }: Props) {
+export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, initialBooked }: Props) {
+  const queryClient = useQueryClient();
+  const { data: booked, isFetching, isError } = useAvailability(listingId, initialBooked);
+
   const [state, formAction, pending] = useActionState(
-    createBooking.bind(null, listingId),
+    async (prevState: BookingState, formData: FormData) => {
+      const result = await createBooking(listingId, prevState, formData);
+      if (result.message) {
+        await queryClient.invalidateQueries({ queryKey: availabilityKey(listingId) });
+      }
+      return result;
+    },
     initialState,
   );
   const [range, setRange] = useState<DateRange | undefined>();
@@ -78,6 +91,7 @@ export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, 
           {choosingCheckout && (
             <span className="text-muted-foreground">Teraz wybierz datę wyjazdu.</span>
           )}
+                    {isFetching && <span className="text-muted-foreground">Sprawdzam dostępność…</span>}
           {from && (
             <button
               type="button"
@@ -88,6 +102,11 @@ export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, 
             </button>
           )}
         </div>
+                {isError && (
+          <p className="text-sm text-destructive">
+            Nie udało się odświeżyć dostępności. Pokazujemy ostatnie znane terminy.
+          </p>
+        )}
         {dateError && <p className="text-sm text-destructive">{dateError}</p>}
       </div>
 
