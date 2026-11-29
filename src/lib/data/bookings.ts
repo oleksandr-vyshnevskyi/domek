@@ -44,3 +44,20 @@ export async function getGuestBookings(guestId: string) {
     orderBy: { startDate: "asc" },
   });
 }
+export async function getHostBookings(ownerId: string) {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  return prisma.booking.findMany({
+    where: {
+      listing: { ownerId },
+      status: { in: ACTIVE_STATUSES },
+      endDate: { gt: today },
+    },
+    include: {
+      listing: { select: { id: true, title: true } },
+      guest: { select: { name: true } },
+    },
+    orderBy: { startDate: "asc" },
+  });
+}

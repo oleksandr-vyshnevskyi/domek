@@ -6,6 +6,7 @@ import { getHostListings } from "@/lib/data/listings";
 import { hideListing } from "@/features/host/actions";
 import { ListingStatus } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/session";
+import { HostBookings } from "@/features/host/host-bookings"
 async function HostListings() {
  const user = await requireUser();
   const listings = await getHostListings(user.id);
@@ -108,7 +109,9 @@ export default function HostPage() {
           Dodaj ogłoszenie
         </Link>
       </div>
-
+      <Suspense fallback={<p className="text-muted-foreground">Ładowanie…</p>}>
+        <HostBookings />
+      </Suspense>
       <section className="flex flex-col gap-3.5">
         <h2 className="text-[22px]">Moje ogłoszenia</h2>
         <Suspense fallback={<p className="text-muted-foreground">Ładowanie…</p>}>

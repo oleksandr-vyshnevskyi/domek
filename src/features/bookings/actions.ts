@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/session";
 import { bookingSchema } from "@/lib/validations/booking";
 import { ACTIVE_STATUSES, hasOverlap } from "@/lib/data/bookings";
 import { BookingStatus, ListingStatus, Prisma } from "@/generated/prisma/client";
+import { requireHost, requireUser } from "@/lib/session";
 
 export type BookingState = {
   errors?: Record<string, string[] | undefined>;
@@ -107,4 +107,32 @@ export async function cancelBooking(id: number) {
   });
 
   revalidatePath("/account/bookings");
+    revalidatePath("/host");
+}
+
+async function respondToBooking(id: number, status: BookingStatus) {
+  const user = await requireHost();
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  await prisma.booking.updateMany({
+    where: {
+      id,
+      status: BookingStatus.PENDING,
+      startDate: { gte: today },
+      listing: { ownerId: user.id },
+    },
+    data: { status },
+  });
+
+  revalidatePath("/host");
+  revalidatePath("/account/bookings");
+}
+
+export async function confirmBooking(id: number) {
+  await respondToBooking(id, BookingStatus.CONFIRMED);
+}
+
+export async function rejectBooking(id: number) {
+  await respondToBooking(id, BookingStatus.REJECTED);
 }
