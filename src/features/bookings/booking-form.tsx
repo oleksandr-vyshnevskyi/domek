@@ -15,6 +15,7 @@ import {
   type BookedRange,
 } from "@/features/bookings/use-availability";
 import { formatShortDate, pluralNights, toLocalDateString } from "@/lib/dates";
+import { countNights, initialRange, isDayDisabled } from "@/features/bookings/availability";
 
 type Props = {
   listingId: number;
@@ -22,13 +23,23 @@ type Props = {
   cleaningFee: number;
   maxGuests: number;
   initialBooked: BookedRange[];
+  initialFrom?: string;
+  initialTo?: string;
+  initialGuests?: number;
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const MAX_NIGHTS = 30;
 const initialState: BookingState = {};
 
-export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, initialBooked }: Props) {
+export function BookingForm({
+  listingId,
+  pricePerNight,
+  cleaningFee,
+  maxGuests,
+  initialBooked,
+  initialFrom,
+  initialTo,
+  initialGuests,
+}: Props) {
   const queryClient = useQueryClient();
   const { data: booked, isFetching, isError } = useAvailability(listingId, initialBooked);
 
@@ -42,33 +53,17 @@ export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, 
     },
     initialState,
   );
-  const [range, setRange] = useState<DateRange | undefined>();
-  const [guests, setGuests] = useState("1");
+  const [range, setRange] = useState<DateRange | undefined>(() =>
+    initialRange(initialFrom, initialTo, initialBooked),
+  );
+  const [guests, setGuests] = useState(String(Math.min(initialGuests ?? 1, maxGuests)));
   const [message, setMessage] = useState("");
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
 
   const from = range?.from;
   const to = range?.to;
   const choosingCheckout = Boolean(from && !to);
-  const nights = from && to ? Math.round((to.getTime() - from.getTime()) / DAY_MS) : 0;
+  const nights = from && to ? countNights(from, to) : 0;
   const total = nights * pricePerNight + cleaningFee;
-
-  function isDisabled(day: Date) {
-    if (day < today) return true;
-    const key = toLocalDateString(day);
-
-    if (choosingCheckout && from) {
-      const fromKey = toLocalDateString(from);
-      if (key < fromKey) return true;
-      if (key === fromKey) return false;
-      if (Math.round((day.getTime() - from.getTime()) / DAY_MS) > MAX_NIGHTS) return true;
-      return booked.some((r) => r.from < key && r.to > fromKey);
-    }
-
-    return booked.some((r) => r.from <= key && key < r.to);
-  }
 
   const errors = state.errors ?? {};
   const dateError = errors.startDate?.[0] ?? errors.endDate?.[0];
@@ -84,7 +79,7 @@ export function BookingForm({ listingId, pricePerNight, cleaningFee, maxGuests, 
           numberOfMonths={2}
           selected={range}
           onSelect={setRange}
-          disabled={isDisabled}
+          disabled={(day) => isDayDisabled(day, range, booked)}
           className="rounded-card border border-border bg-card p-4"
         />
         <div className="flex items-center gap-4 text-sm">

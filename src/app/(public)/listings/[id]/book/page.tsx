@@ -6,9 +6,16 @@ import { getBookedRanges } from "@/lib/data/bookings";
 import { requireUser } from "@/lib/session";
 import { toDateString } from "@/lib/dates";
 import { BookingForm } from "@/features/bookings/booking-form";
+import { parseSearchParams } from "@/features/search/search-params";
 
-export default async function BookPage({ params }: { params: Promise<{ id: string }> }) {
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function BookPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const query = parseSearchParams(await searchParams);
   const user = await requireUser();
   const listing = await getListingById(id);
   if (!listing) notFound();
@@ -45,6 +52,9 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           cleaningFee={listing.cleaningFee}
           maxGuests={listing.maxGuests}
           initialBooked={booked}
+          initialFrom={query.from}
+          initialTo={query.to}
+          initialGuests={query.guests}
         />
       )}
     </div>

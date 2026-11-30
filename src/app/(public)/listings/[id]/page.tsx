@@ -1,12 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import PageSkeleton from "@/components/layout/page-skeleton";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Bath, BedDouble, Check, Clock, Users } from "lucide-react";
 import { getListingById } from "@/lib/data/listings";
+import { getBookedRanges } from "@/lib/data/bookings";
+import { getSession } from "@/lib/session";
 import { AMENITIES } from "@/lib/amenities";
+import { toDateString } from "@/lib/dates";
+import { plural } from "@/lib/plural";
+import {
+  AvailabilityCalendar,
+  BookingWidget,
+  ListingBookingProvider,
+  MobileBookingBar,
+} from "@/features/bookings/listing-booking";
+import { buildSearchUrl, parseSearchParams } from "@/features/search/search-params";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const typeLabels = {
   APARTMENT: "Całe mieszkanie",
@@ -18,20 +33,31 @@ function amenityLabel(key: string) {
   return AMENITIES[key as keyof typeof AMENITIES] ?? key;
 }
 
-async function ListingDetails({ params }: Props) {
+async function ListingDetails({ params, searchParams }: Props) {
   const { id } = await params;
-  const listing = await getListingById(id);
+  const query = parseSearchParams(await searchParams);
+  const [listing, session] = await Promise.all([getListingById(id), getSession()]);
   if (!listing) {
     notFound();
   }
+
+  const isOwner = session?.user.id === listing.ownerId;
+  const ranges = await getBookedRanges(listing.id);
+  const booked = ranges.map((r) => ({ from: toDateString(r.startDate), to: toDateString(r.endDate) }));
+  const backHref = buildSearchUrl({
+    city: listing.city,
+    from: query.from,
+    to: query.to,
+    guests: query.guests?.toString(),
+  });
 
   const [mainImage, ...restImages] = listing.images;
   const thumbs = restImages.slice(0, 4);
 
   return (
-    <div className="flex flex-col gap-7 pt-6 pb-16">
+    <div className="flex flex-col gap-7 pt-6 pb-28 lg:pb-16">
       <Link
-        href="/search"
+        href={backHref}
         className="flex w-fit items-center gap-1.5 text-sm font-semibold hover:text-primary"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
@@ -71,101 +97,120 @@ async function ListingDetails({ params }: Props) {
         ))}
       </div>
 
-      <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px]">
-        <div className="flex min-w-0 flex-col gap-8">
-          <div className="flex flex-col gap-2 border-b border-border pb-6">
-            <h2 className="text-xl">
-              {typeLabels[listing.type]} · {listing.city}
-            </h2>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-muted-foreground">
-              <span className="flex items-center gap-2">
-                <Users className="size-4" aria-hidden="true" />
-                {listing.maxGuests} gości
-              </span>
-              <span className="flex items-center gap-2">
-                <BedDouble className="size-4" aria-hidden="true" />
-                {listing.bedrooms} sypialnie
-              </span>
-              <span className="flex items-center gap-2">
-                <Bath className="size-4" aria-hidden="true" />
-                {listing.bathrooms} łazienki
-              </span>
+      <ListingBookingProvider
+        listingId={listing.id}
+        initialBooked={booked}
+        initialFrom={query.from}
+        initialTo={query.to}
+      >
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px]">
+          <div className="flex min-w-0 flex-col gap-8">
+            <div className="flex flex-col gap-2 border-b border-border pb-6">
+              <h2 className="text-xl">
+                {typeLabels[listing.type]} · {listing.city}
+              </h2>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <Users className="size-4" aria-hidden="true" />
+                  {listing.maxGuests} {plural(listing.maxGuests, "gość", "gości", "gości")}
+                </span>
+                <span className="flex items-center gap-2">
+                  <BedDouble className="size-4" aria-hidden="true" />
+                  {listing.bedrooms > 0
+                    ? `${listing.bedrooms} ${plural(listing.bedrooms, "sypialnia", "sypialnie", "sypialni")}`
+                    : "Studio"}
+                </span>
+                <span className="flex items-center gap-2">
+                  <Bath className="size-4" aria-hidden="true" />
+                  {listing.bathrooms} {plural(listing.bathrooms, "łazienka", "łazienki", "łazienek")}
+                </span>
+              </div>
             </div>
+
+            {listing.description && (
+              <section className="flex flex-col gap-3">
+                <h2 className="text-[22px]">O miejscu</h2>
+                <p className="whitespace-pre-line leading-relaxed">{listing.description}</p>
+              </section>
+            )}
+
+            {listing.amenities.length > 0 && (
+              <section className="flex flex-col gap-3.5">
+                <h2 className="text-[22px]">Udogodnienia</h2>
+                <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {listing.amenities.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <Check className="size-4 text-success" aria-hidden="true" />
+                      {amenityLabel(item)}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {!isOwner && <AvailabilityCalendar />}
+
+            <section className="flex flex-col gap-3.5">
+              <h2 className="text-[22px]">Zasady</h2>
+              <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                <span className="flex items-center gap-2.5">
+                  <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
+                  Zameldowanie od {listing.checkInFrom}
+                </span>
+                <span className="flex items-center gap-2.5">
+                  <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
+                  Wymeldowanie do {listing.checkOutUntil}
+                </span>
+              </div>
+              {listing.rules && (
+                <p className="whitespace-pre-line leading-relaxed">{listing.rules}</p>
+              )}
+            </section>
           </div>
 
-          {listing.description && (
-            <section className="flex flex-col gap-3">
-              <h2 className="text-[22px]">O miejscu</h2>
-              <p className="whitespace-pre-line leading-relaxed">{listing.description}</p>
-            </section>
-          )}
-
-          {listing.amenities.length > 0 && (
-            <section className="flex flex-col gap-3.5">
-              <h2 className="text-[22px]">Udogodnienia</h2>
-              <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {listing.amenities.map((item) => (
-                  <li key={item} className="flex items-center gap-2.5">
-                    <Check className="size-4 text-success" aria-hidden="true" />
-                    {amenityLabel(item)}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="flex flex-col gap-3.5">
-            <h2 className="text-[22px]">Zasady</h2>
-            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              <span className="flex items-center gap-2.5">
-                <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
-                Zameldowanie od {listing.checkInFrom}
-              </span>
-              <span className="flex items-center gap-2.5">
-                <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
-                Wymeldowanie do {listing.checkOutUntil}
-              </span>
-            </div>
-            {listing.rules && (
-              <p className="whitespace-pre-line leading-relaxed">{listing.rules}</p>
+          <aside className="flex flex-col gap-4 rounded-[20px] border border-border bg-card p-6 shadow-[0_10px_30px_rgba(31,36,33,0.08)] lg:sticky lg:top-24">
+            {isOwner ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-[26px] font-extrabold">
+                  {listing.pricePerNight} zł
+                  <span className="text-[15px] font-medium text-muted-foreground"> / noc</span>
+                </p>
+                <p className="text-muted-foreground">To Twoje ogłoszenie.</p>
+                <Link
+                  href={`/host/listings/${listing.id}/edit`}
+                  className="flex h-12 items-center justify-center rounded-[14px] border border-border font-extrabold hover:border-primary"
+                >
+                  Edytuj ogłoszenie
+                </Link>
+              </div>
+            ) : (
+              <BookingWidget
+                listingId={listing.id}
+                pricePerNight={listing.pricePerNight}
+                cleaningFee={listing.cleaningFee}
+                maxGuests={listing.maxGuests}
+                initialGuests={query.guests}
+              />
             )}
-          </section>
+          </aside>
         </div>
-
-        <aside className="flex flex-col gap-4 rounded-[20px] border border-border bg-card p-6 shadow-[0_10px_30px_rgba(31,36,33,0.08)] lg:sticky lg:top-24">
-          <p className="text-[26px] font-extrabold">
-            {listing.pricePerNight} zł
-            <span className="text-[15px] font-medium text-muted-foreground"> / noc</span>
-          </p>
-          <Link
-            href={`/listings/${listing.id}/book`}
-            className="flex h-13 items-center justify-center rounded-[14px] bg-primary text-base font-extrabold text-primary-foreground hover:bg-[#663D22] hover:text-primary-foreground"
-          >
-            Zarezerwuj
-          </Link>
-          <p className="text-center text-[13px] text-muted-foreground">
-            Nie pobieramy jeszcze opłaty
-          </p>
-          <dl className="flex flex-col gap-2.5 border-t border-border pt-4 text-[15px]">
-            <div className="flex justify-between">
-              <dt>Sprzątanie</dt>
-              <dd>{listing.cleaningFee} zł</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt>Maks. liczba gości</dt>
-              <dd>{listing.maxGuests}</dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
+        {!isOwner && (
+          <MobileBookingBar
+            listingId={listing.id}
+            pricePerNight={listing.pricePerNight}
+            cleaningFee={listing.cleaningFee}
+            guests={query.guests}
+          />
+        )}
+      </ListingBookingProvider>
     </div>
   );
 }
 
-export default function ListingPage({ params }: Props) {
+export default function ListingPage({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<p className="py-10 text-muted-foreground">Ładowanie…</p>}>
-      <ListingDetails params={params} />
+    <Suspense fallback={<PageSkeleton />}>
+      <ListingDetails params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -1,4 +1,5 @@
-import {z} from "zod";
+import { z } from "zod";
+import { MAX_IMAGES, isAllowedImageUrl } from "@/lib/images";
 
 export const listingSchema = z.object({
   title: z.string().min(10, "Tytuł musi mieć co najmniej 10 znaków").max(80, "Tytuł nie może przekraczać 80 znaków"),
@@ -15,5 +16,9 @@ export const listingSchema = z.object({
   checkInFrom: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Format godziny zameldowania musi być HH:mm"),
   checkOutUntil: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Format godziny wyjścia musi być HH:mm"),
   rules: z.string().trim().min(1, "Wymagane są zasady"),
+  images: z
+    .array(z.string().refine(isAllowedImageUrl, "Nieprawidłowy adres zdjęcia"))
+    .min(1, "Dodaj co najmniej jedno zdjęcie")
+    .max(MAX_IMAGES, `Możesz dodać maksymalnie ${MAX_IMAGES} zdjęć`),
 });
 export type ListingInput = z.infer<typeof listingSchema>

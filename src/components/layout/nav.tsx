@@ -8,7 +8,7 @@ const links = [
   { href: "/host/listings/new", label: "Wynajmij swój domek" },
 ];
 
-export default function Nav() {
+export default function Nav({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
 
   return (
@@ -22,7 +22,7 @@ export default function Nav() {
             aria-current={active ? "page" : undefined}
             className={`underline-offset-8 decoration-2 hover:underline ${
               active ? "underline" : ""
-            }`}
+            } ${compact && href === "/search" ? "lg:hidden" : ""}`}
           >
             {label}
           </Link>

@@ -15,7 +15,7 @@ export async function updateListing(
 ): Promise<ActionState> {
   const user = await requireHost();
   const raw = Object.fromEntries(formData);
-  const data = { ...raw, amenities: formData.getAll("amenities") };
+  const data = { ...raw, amenities: formData.getAll("amenities"), images: formData.getAll("images") };
   const result = listingSchema.safeParse(data);
 
   if (!result.success) {
@@ -55,7 +55,7 @@ export async function createListing(
 ): Promise<ActionState> {
   const user = await requireHost();
   const raw = Object.fromEntries(formData);
-  const data = { ...raw, amenities: formData.getAll("amenities") };
+  const data = { ...raw, amenities: formData.getAll("amenities"), images: formData.getAll("images") };
   const result = listingSchema.safeParse(data);
 
   if (!result.success) {

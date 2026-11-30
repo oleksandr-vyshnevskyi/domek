@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { ReactNode } from "react";
 import type { ActionState } from "@/features/host/actions";
 import { AMENITIES } from "@/lib/amenities";
 import { Button } from "@/components/ui/button";
+import { ImageUploader } from "@/features/host/image-uploader";
 
 const inputClass =
   "w-full rounded-xl border border-field bg-card px-3.5 py-3 text-base font-medium outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive";
@@ -53,6 +54,8 @@ export default function ListingForm({ action, initialValues, submitLabel }: Prop
     (state.values?.[name] as string | undefined) ?? fallback;
   const selectedAmenities = (state.values?.amenities as string[] | undefined) ?? [];
   const invalid = (name: string) => (errors[name]?.length ? true : undefined);
+  const initialImages = (state.values?.images as string[] | undefined) ?? [];
+  const [uploading, setUploading] = useState(false);
 
   return (
     <form action={formAction} className="flex flex-col gap-8">
@@ -189,6 +192,17 @@ export default function ListingForm({ action, initialValues, submitLabel }: Prop
         </div>
       </fieldset>
 
+      <Section title="Zdjęcia">
+        <p className="-mt-2 text-sm text-muted-foreground">
+          Pierwsze zdjęcie będzie głównym zdjęciem ogłoszenia.
+        </p>
+        <ImageUploader
+          initialImages={initialImages}
+          error={errors.images?.[0]}
+          onUploadingChange={setUploading}
+        />
+      </Section>
+
       <Section title="Zasady">
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Zameldowanie od" errors={errors.checkInFrom}>
@@ -227,8 +241,8 @@ export default function ListingForm({ action, initialValues, submitLabel }: Prop
       )}
 
       <div className="flex flex-wrap gap-3 border-t border-border pt-6">
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Zapisywanie…" : submitLabel}
+        <Button type="submit" size="lg" disabled={pending || uploading}>
+          {pending ? "Zapisywanie…" : uploading ? "Przesyłanie zdjęć…" : submitLabel}
         </Button>
       </div>
     </form>

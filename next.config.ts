@@ -14,9 +14,12 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-  remotePatterns: [  { protocol: "https", hostname: "images.unsplash.com" },
-    { protocol: "https", hostname: "plus.unsplash.com" },],
-},
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "plus.unsplash.com" },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
+    ],
+  },
 };
 
 export default nextConfig;

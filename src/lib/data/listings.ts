@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { ListingStatus } from "@/generated/prisma/client";
+import { ListingStatus, Prisma } from "@/generated/prisma/client";
+import { ACTIVE_STATUSES } from "@/lib/data/bookings";
+import { fromDateString } from "@/lib/dates";
+import type { SearchFilters } from "@/features/search/search-params";
 
 const MAX_INT = 2147483647;
 
@@ -74,4 +77,48 @@ export async function getCityStats() {
   }
 
   return [...stats.values()].sort((a, b) => b.count - a.count || a.city.localeCompare(b.city, "pl"));
+}
+
+export const SEARCH_PAGE_SIZE = 8;
+
+const SEARCH_ORDER: Record<SearchFilters["sort"], Prisma.ListingOrderByWithRelationInput[]> = {
+  recommended: [{ bookings: { _count: "desc" } }, { id: "asc" }],
+  price_asc: [{ pricePerNight: "asc" }, { id: "asc" }],
+  price_desc: [{ pricePerNight: "desc" }, { id: "asc" }],
+};
+
+export async function searchListings(filters: SearchFilters) {
+  const conditions: Prisma.ListingWhereInput[] = [{ status: ListingStatus.ACTIVE }];
+
+  if (filters.city) conditions.push({ city: { contains: filters.city, mode: "insensitive" } });
+  if (filters.guests) conditions.push({ maxGuests: { gte: filters.guests } });
+  if (filters.minPrice) conditions.push({ pricePerNight: { gte: filters.minPrice } });
+  if (filters.maxPrice) conditions.push({ pricePerNight: { lte: filters.maxPrice } });
+  if (filters.types.length > 0) conditions.push({ type: { in: filters.types } });
+  if (filters.amenities.length > 0) conditions.push({ amenities: { hasEvery: filters.amenities } });
+  if (filters.from && filters.to) {
+    conditions.push({
+      bookings: {
+        none: {
+          status: { in: ACTIVE_STATUSES },
+          startDate: { lt: fromDateString(filters.to) },
+          endDate: { gt: fromDateString(filters.from) },
+        },
+      },
+    });
+  }
+
+  const where: Prisma.ListingWhereInput = { AND: conditions };
+
+  const [items, total] = await prisma.$transaction([
+    prisma.listing.findMany({
+      where,
+      orderBy: SEARCH_ORDER[filters.sort],
+      skip: (filters.page - 1) * SEARCH_PAGE_SIZE,
+      take: SEARCH_PAGE_SIZE,
+    }),
+    prisma.listing.count({ where }),
+  ]);
+
+  return { items, total, pageCount: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)) };
 }

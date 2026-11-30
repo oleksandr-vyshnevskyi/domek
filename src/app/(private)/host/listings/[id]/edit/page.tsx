@@ -31,6 +31,7 @@ async function EditListing({ params }: Props) {
     checkOutUntil: listing.checkOutUntil,
     rules: listing.rules,
     amenities: listing.amenities,
+    images: listing.images,
   };
 
   return (
