@@ -48,3 +48,6 @@ next-env.d.ts
 
 /src/generated/prisma
 skills-lock.json
+
+# video recordings
+/_video/
