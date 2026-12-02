@@ -10,6 +10,7 @@ describe("parseSearchParams", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
+  
   test("pusty URL → wartości domyślne", () => {
     const filters = parseSearchParams({});
     expect(filters.sort).toBe("recommended");
@@ -34,6 +35,7 @@ describe("parseSearchParams", () => {
     expect(filters.to).toBeUndefined();
   });
 });
+
 describe("buildSearchUrl", () => {
   test("brak parametrów → /search", () => {
     const url = buildSearchUrl({});
@@ -47,5 +49,4 @@ describe("buildSearchUrl", () => {
     const url = buildSearchUrl({ type: ["HOUSE", "STUDIO"] });
     expect(url).toBe("/search?type=HOUSE&type=STUDIO");
   });
-
 });
