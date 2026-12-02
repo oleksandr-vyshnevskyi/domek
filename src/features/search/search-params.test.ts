@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { parseSearchParams } from "@/features/search/search-params";
+import { parseSearchParams, buildSearchUrl } from "@/features/search/search-params";
 
 describe("parseSearchParams", () => {
   beforeEach(() => {
@@ -33,4 +33,19 @@ describe("parseSearchParams", () => {
     expect(filters.from).toBeUndefined();
     expect(filters.to).toBeUndefined();
   });
+});
+describe("buildSearchUrl", () => {
+  test("brak parametrów → /search", () => {
+    const url = buildSearchUrl({});
+    expect(url).toBe("/search");
+  });
+  test("puste wartości pomijane", () => {
+    const url = buildSearchUrl({ city: "Rzeszów", guests: undefined, from: "" });
+    expect(url).toBe("/search?city=Rzesz%C3%B3w");
+  });
+  test("tablica → powtórzone klucze", () => {
+    const url = buildSearchUrl({ type: ["HOUSE", "STUDIO"] });
+    expect(url).toBe("/search?type=HOUSE&type=STUDIO");
+  });
+
 });
