@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest",
+    "test:run": "vitest run",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -50,8 +52,6 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.1.2",
-    "test": "vitest",
-    "test:run": "vitest run"
+    "vitest": "^5.1.2"
   }
 }
