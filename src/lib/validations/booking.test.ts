@@ -14,6 +14,7 @@ describe("bookingSchema", () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["endDate"]);
   });
+
   test("goście: 0 → błąd na guests", () => {
     const result = bookingSchema.safeParse({ ...valid, guests: 0 });
     expect(result.success).toBe(false);
