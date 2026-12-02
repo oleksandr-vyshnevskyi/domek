@@ -14,10 +14,6 @@ describe("bookingSchema", () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["endDate"]);
   });
-//   Название	Что меняешь в valid	Что проверяешь
-// guests: 0 → błąd	guests: 0	success = false, path = ["guests"]
-// "2" → liczba 2	guests: "2"	success = true, result.data?.guests = 2
-// wiadomość > 500 znaków → błąd	message: "a".repeat(501)	success = false
   test("goście: 0 → błąd na guests", () => {
     const result = bookingSchema.safeParse({ ...valid, guests: 0 });
     expect(result.success).toBe(false);
@@ -31,6 +27,6 @@ describe("bookingSchema", () => {
   test("wiadomość > 500 znaków → błąd", () => {
     const result = bookingSchema.safeParse({ ...valid, message: "a".repeat(501) });
     expect(result.success).toBe(false);
-   
+    expect(result.error?.issues[0].path).toEqual(["message"]);
   });
 });
