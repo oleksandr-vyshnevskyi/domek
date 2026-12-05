@@ -16,6 +16,7 @@ A full-stack booking service for short stays in Poland. Guests search and book a
 ![Vitest](https://img.shields.io/badge/Vitest-36%20tests-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-e2e-2EAD33?logo=playwright&logoColor=white)
 ![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-000000?logo=vercel&logoColor=white)
+![Lighthouse](https://img.shields.io/badge/Lighthouse%20mobile-96%E2%80%9398%20%2F%20100%20%2F%20100%20%2F%20100-F44B21?logo=lighthouse&logoColor=white)
 
 ![Home page](docs/screenshots/home.jpg)
 
@@ -83,6 +84,21 @@ A full-stack booking service for short stays in Poland. Guests search and book a
 The end-to-end test runs against a production build and a separate [Neon database branch](https://neon.tech/docs/introduction/branching), so real data is never touched.
 
 [GitHub Actions](.github/workflows/ci.yml) runs lint, type check and all unit and component tests on every push.
+
+## Performance and accessibility
+
+Lighthouse, mobile, production build:
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- |
+| Home | 96 | 100 | 100 | 100 |
+| Search | 98 | 100 | 100 | 100 |
+| Listing | 98 | 100 | 100 | 100 |
+| Login | 98 | 100 | 100 | 100 |
+
+Largest Contentful Paint 0.9–2.0 s, Cumulative Layout Shift 0 on every page.
+
+Images go through `next/image` with responsive sizes, and the hero image and first listing cards load with priority.
 
 ## Stack
 
