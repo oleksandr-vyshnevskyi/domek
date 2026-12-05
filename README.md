@@ -1,105 +1,125 @@
-# Domek
+# Domek — apartment booking marketplace
+
+A full-stack booking service for short stays in Poland. Guests search and book apartments and houses, hosts publish listings and confirm requests, an admin moderates the catalogue. The interface is in Polish.
+
+**[Live demo](https://domek-six.vercel.app)** · Sign in with one click as a demo guest or host on the login page · Design and development by [Oleksandr Vyshnevskyi](https://vyshnevsky.com)
 
 [![CI](https://github.com/oleksandr-vyshnevskyi/domek/actions/workflows/ci.yml/badge.svg)](https://github.com/oleksandr-vyshnevskyi/domek/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-36%20tests-6E9F18?logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-e2e-2EAD33?logo=playwright&logoColor=white)
+![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-000000?logo=vercel&logoColor=white)
 
-Apartment booking marketplace in Polish. Guests browse and book places to stay, hosts publish and manage their listings, an admin moderates the catalogue.
+![Home page](docs/screenshots/home.jpg)
 
-**Live demo:** https://domek-six.vercel.app
-
-Use the quick demo buttons on the login page to sign in as a guest or a host. No registration needed.
-
-![Home page](docs/screenshots/home.webp)
-
-## Screenshots
-
-| Search with filters | Listing page with availability |
+| Search with filters | Listing page |
 | --- | --- |
-| ![Search](docs/screenshots/search.webp) | ![Listing](docs/screenshots/listing.webp) |
+| ![Search results for Zakopane with filters](docs/screenshots/search.jpg) | ![Listing page with gallery and booking widget](docs/screenshots/listing.jpg) |
+| **Booking** | **Guest bookings** |
+| ![Booking page with calendar and price summary](docs/screenshots/booking.jpg) | ![Guest bookings with statuses](docs/screenshots/guest-bookings.jpg) |
 
-| Guest bookings | Host dashboard |
-| --- | --- |
-| ![Guest bookings](docs/screenshots/bookings.webp) | ![Host dashboard](docs/screenshots/host.webp) |
+**Host dashboard**
 
-<p>
-  <img src="docs/screenshots/mobile-home.webp" alt="Home page on mobile" width="260">
-  <img src="docs/screenshots/mobile-search.webp" alt="Search on mobile" width="260">
-</p>
+![Host dashboard with booking requests](docs/screenshots/host-dashboard.jpg)
 
-## Features
+**On a phone**
 
-- Home page with search, popular listings and destinations
+![Home, search, listing, availability calendar and bookings on a 390 px wide phone](docs/screenshots/mobile.jpg)
+
+## Highlights
+
+- Complete booking flow: search, availability calendar, booking, host confirmation, cancellation
+- No double bookings: the overlap check and the insert run in one serializable transaction
+- Three roles (guest, host, admin) checked on the server in every action, not only in the UI
+- Search state in the URL: every search can be shared and survives a refresh
+- Tested on three levels: unit, component and end-to-end, with CI on every push
+
+## What it does
+
+**For guests**
 - Search by city, dates and number of guests, with filters (price, type, amenities), sorting and pagination
-- Listings booked on the selected dates are hidden from results
-- Listing page with live availability calendar and booking widget
-- Booking flow: pick dates, the server checks for overlaps in a serializable transaction, the host confirms or rejects
-- Guest bookings page with cancellation and booking history
-- Sign in with email and password or with Google, one-click demo accounts (guest, host)
-- Any user can become a host: create, edit and hide listings, upload photos (Vercel Blob)
-- Admin panel: all listings across hosts, hide or restore any of them
-- Ownership and roles checked on the server in every action, not only in the UI
-- Nothing is hard-deleted: listings are hidden, bookings get a status
+- Listings booked on the selected dates are hidden from the results
+- Listing page with a photo gallery, amenities, house rules and a live availability calendar
+- Booking widget with nights, cleaning fee and total calculated as the dates change
+- Bookings page with statuses, cancellation and history
+
+**For hosts**
+- Any user can become a host
+- Create and edit listings, upload photos (Vercel Blob), hide a listing without deleting it
+- Dashboard with booking requests to confirm or reject, upcoming guests and own listings
+
+**For admins**
+- All listings across hosts, hide or restore any of them
+
+**Everywhere**
+- Sign in with email and password or with Google, one-click demo accounts
 - Loading skeletons, error boundaries and empty states on every page
-- Responsive layout for mobile and desktop
+- Responsive layout for phones and desktops
 
 ## Technical decisions
 
-- **No double bookings.** The overlap check and the insert run in one serializable transaction, so two guests cannot book the same dates at the same time. Ranges are half-open: a guest can check in on the day another one checks out.
-- **Security on the server.** Every server action validates input with Zod and checks the session, role and ownership before touching the database.
-- **Soft delete.** Listings are hidden and bookings change status, so history and host statistics stay correct.
-- **Server first.** Pages are Server Components that read data directly; TanStack Query is used only where data changes on the client (availability calendar after a booking).
-- **Search state in the URL.** Filters, sorting and pagination live in query params, so every search can be shared and survives a refresh. Params are validated and cleaned on the server.
+- **No double bookings.** Two guests can open the same dates at the same time. The server checks for overlapping bookings and creates the new one inside a single serializable transaction, so only one of them succeeds. Date ranges are half-open: a guest can check in on the day the previous one checks out.
+- **Security on the server.** Every server action validates its input with Zod and checks the session, role and ownership before it touches the database. Hiding a button in the UI is never the only protection.
+- **Nothing is hard-deleted.** Listings are hidden and bookings change status, so booking history and host data stay consistent.
+- **Server first.** Pages are React Server Components that read data directly through a small data layer. TanStack Query is used only where data changes on the client: the availability calendar refreshes after a booking.
+- **Search state in the URL.** Filters, dates, sorting and pagination live in query parameters, are validated on the server and cleaned of invalid values (past dates, unknown types, prices out of order).
+
+## Testing
+
+| Level | Tools | What is covered |
+| --- | --- | --- |
+| Unit | Vitest | Date overlap, nights count, date validation, Polish plural forms, search params parsing and URL building |
+| Validation | Vitest + Zod | Booking and listing schemas, including edge cases (same-day checkout, 501-character message, foreign image host) |
+| Component | React Testing Library | Search form and sorting, tested the way a user interacts with them |
+| End-to-end | Playwright | A guest signs in, books a stay and cancels it |
+
+The end-to-end test runs against a production build and a separate [Neon database branch](https://neon.tech/docs/introduction/branching), so real data is never touched.
+
+[GitHub Actions](.github/workflows/ci.yml) runs lint, type check and all unit and component tests on every push.
 
 ## Stack
 
-- Next.js 16 (App Router, Server Components, Server Actions)
-- TypeScript
-- Tailwind CSS v4, shadcn/ui
-- Prisma 7 + PostgreSQL (Neon)
-- Better Auth
-- Zod
-- TanStack Query
-- Vercel Blob
-- Vitest, React Testing Library
-- GitHub Actions, Vercel
-
-## Tests
-
-36 unit and component tests (Vitest + React Testing Library):
-
-- Booking logic: date overlap, nights count, date validation, Polish plural forms
-- Validation schemas: booking and listing (Zod)
-- Search params: parsing, cleaning and building search URLs
-- Components: search form and sorting, tested the way a user interacts with them
-
-CI runs lint, type check and all tests on every push.
-
-```bash
-npm test           # watch mode
-npm run test:run   # single run
-```
+- [Next.js 16](https://nextjs.org/) with App Router, Server Components and Server Actions
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS 4](https://tailwindcss.com/) and [shadcn/ui](https://ui.shadcn.com/)
+- [Prisma 7](https://www.prisma.io/) with [PostgreSQL on Neon](https://neon.tech/)
+- [Better Auth](https://www.better-auth.com/) for email, Google and session handling
+- [Zod](https://zod.dev/) for validation on the server
+- [TanStack Query](https://tanstack.com/query) for client-side availability
+- [React Day Picker](https://daypicker.dev/) for the calendars
+- [Vercel Blob](https://vercel.com/docs/vercel-blob) for listing photos
+- [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/) and [Playwright](https://playwright.dev/) for tests
+- [GitHub Actions](https://github.com/features/actions) for CI, [Vercel](https://vercel.com/) for hosting
 
 ## Project structure
 
 ```
 src/
   app/
-    (home)/      home page
-    (public)/    search, listing page
-    (auth)/      login, register
-    (private)/   pages for signed-in users: host, admin, account
+    (home)/        home page
+    (public)/      search, listing page, booking, footer pages
+    (auth)/        login, register
+    (private)/     signed-in pages: account, host, admin
   components/
-    layout/      header, footer, nav, logo, site shell
-    ui/          shadcn components
-  features/      code grouped by feature: auth, bookings, host, admin, listings, search
-  lib/           auth, session, Prisma client, data access, validation
-prisma/          schema, seed
-.github/
-  workflows/     CI
+    layout/        header, footer, navigation
+    ui/            shadcn components
+  features/        code grouped by feature: auth, bookings, host, admin, listings, search
+  lib/             auth, session, Prisma client, data access, validation, dates
+prisma/            schema, migrations, seed
+e2e/               Playwright tests
+.github/workflows/ CI
 ```
 
 ## Running locally
 
-Requires Node.js 22.
+Requires Node.js 22 and a PostgreSQL database (a free [Neon](https://neon.tech/) project works).
 
 ```bash
 git clone https://github.com/oleksandr-vyshnevskyi/domek.git
@@ -107,7 +127,7 @@ cd domek
 npm install
 ```
 
-Create `.env` with:
+Create `.env`:
 
 ```
 DATABASE_URL=
@@ -120,9 +140,10 @@ DEMO_GUEST_EMAIL=
 DEMO_HOST_EMAIL=
 DEMO_ADMIN_EMAIL=
 BLOB_READ_WRITE_TOKEN=
+E2E_DATABASE_URL=
 ```
 
-Then:
+`E2E_DATABASE_URL` is only needed for the end-to-end test. Point it to a separate database branch.
 
 ```bash
 npx prisma migrate dev
@@ -134,15 +155,18 @@ Open http://localhost:3000.
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run start` | Run the production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript type check |
-| `npm test` | Tests in watch mode |
-| `npm run test:run` | Tests, single run |
+```bash
+npm run dev         # development server
+npm run build       # production build
+npm run start       # run the production build
+npm run lint        # ESLint
+npm run typecheck   # TypeScript type check
+npm test            # unit and component tests, watch mode
+npm run test:run    # unit and component tests, single run
+npm run test:e2e    # build, start and run the Playwright test
+```
+
+The first end-to-end run needs a browser: `npx playwright install chromium`.
 
 ## Author
 
