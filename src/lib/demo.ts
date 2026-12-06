@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ACTIVE_STATUSES, hasOverlap } from "@/lib/data/bookings";
-import { buildDemoBookings, DEMO_NAMES } from "@/lib/demo-data";
+import { buildDemoBookings, DEMO_EXTRA_GUESTS, DEMO_NAMES, type DemoGuestKey } from "@/lib/demo-data";
 
 export const DEMO_READ_ONLY_MESSAGE =
   "Konto demo: dodawanie i edycja ogłoszeń są wyłączone. Zarejestruj się, żeby dodać własne ogłoszenie.";
@@ -33,10 +33,26 @@ export async function resetDemoData() {
     await prisma.user.updateMany({ where: { email: adminEmail }, data: { name: DEMO_NAMES.admin } });
   }
 
-  await prisma.booking.deleteMany({ where: { guestId: guest.id } });
+  const extraGuests = await Promise.all(
+    DEMO_EXTRA_GUESTS.map((extra) =>
+      prisma.user.upsert({
+        where: { email: extra.email },
+        update: { name: extra.name },
+        create: { name: extra.name, email: extra.email },
+      }),
+    ),
+  );
+
+  const guestIds: Partial<Record<DemoGuestKey, string>> = { demo: guest.id };
+  DEMO_EXTRA_GUESTS.forEach((extra, i) => {
+    guestIds[extra.key] = extraGuests[i].id;
+  });
+
+  const ids = Object.values(guestIds).filter((id): id is string => Boolean(id));
+  await prisma.booking.deleteMany({ where: { guestId: { in: ids } } });
 
   const listings = await prisma.listing.findMany({ where: { ownerId: host.id }, orderBy: { id: "asc" } });
-  const planned = buildDemoBookings(listings, guest.id);
+  const planned = buildDemoBookings(listings, guestIds);
 
   let created = 0;
   for (const booking of planned) {
