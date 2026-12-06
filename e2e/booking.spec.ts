@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { formatBookingDate } from "@/lib/dates";
 
-const LISTING_ID = 26;
-
 function dateFromToday(days: number) {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
@@ -20,7 +18,9 @@ test("gość rezerwuje nocleg i anuluje rezerwację", async ({ page }) => {
   await page.getByRole("button", { name: "Wejdź jako gość" }).click();
   await expect(page).toHaveURL(/\/account\/bookings/);
 
-  await page.goto(`/listings/${LISTING_ID}?from=${from}&to=${to}`);
+  await page.goto(`/search?from=${from}&to=${to}`);
+  await page.getByRole("link", { name: "Zobacz szczegóły" }).first().click();
+  await expect(page).toHaveURL(/\/listings\/\d+/);
   await page.getByRole("link", { name: "Zarezerwuj" }).click();
   await expect(page).toHaveURL(/\/book/);
 

@@ -1,7 +1,16 @@
 import { fakerPL as faker } from "@faker-js/faker";
 import { AMENITIES, type ListingSeed, type AmenityKey } from "./seed-data";
 
-const CITIES = ["Kraków", "Gdańsk", "Zakopane", "Wrocław", "Warszawa", "Rzeszów"];
+const DISTRICTS: Record<string, string[]> = {
+  Kraków: ["Podgórze", "Krowodrza", "Grzegórzki", "Zabłocie"],
+  Gdańsk: ["Wrzeszcz", "Oliwa", "Przymorze", "Jelitkowo"],
+  Zakopane: ["Kościelisko", "Bystre", "Antałówka", "Cyrhla"],
+  Wrocław: ["Ołbin", "Krzyki", "Biskupin", "Plac Grunwaldzki"],
+  Warszawa: ["Żoliborz", "Praga", "Wola", "Saska Kępa"],
+  Rzeszów: ["Słocin", "Baranówka", "Staromieście", "Śródmieście"],
+};
+
+const CITIES = Object.keys(DISTRICTS);
 
 const NOUNS = {
   APARTMENT: { noun: "mieszkanie", adjectives: ["Jasne", "Przytulne", "Nowoczesne", "Komfortowe"] },
@@ -14,6 +23,10 @@ const DESCRIPTIONS = [
   "Jasne wnętrze po remoncie, spokojna okolica i szybki dojazd do centrum. Dobre miejsce na weekend lub dłuższy pobyt.",
   "Wygodny nocleg dla podróżujących służbowo i turystów. Cicha okolica, szybkie Wi-Fi i wszystko, czego potrzebujesz na miejscu.",
   "Przestronne wnętrze z dużą ilością światła, kilka minut od przystanku. Idealne dla rodziny lub małej grupy znajomych.",
+  "Spokojne miejsce z widokiem na zieleń. Rano kawa na balkonie, wieczorem spacer do pobliskiego parku.",
+  "Wnętrze urządzone w skandynawskim stylu: drewno, jasne kolory i dużo miejsca do przechowywania. Dobre dla osób, które cenią porządek.",
+  "Nocleg w nowym budynku z windą i miejscem parkingowym. Blisko piekarnia, sklep spożywczy i przystanek tramwajowy.",
+  "Ciche miejsce dla osób pracujących zdalnie: wygodne biurko, szybkie Wi-Fi i dobre oświetlenie przez cały dzień.",
 ];
 
 const RULES = [
@@ -27,9 +40,10 @@ export function generateListings(count: number): ListingSeed[] {
   faker.seed(2026);
   return Array.from({ length: count }, () => {
     const city = faker.helpers.arrayElement(CITIES);
+    const district = faker.helpers.arrayElement(DISTRICTS[city]);
     const type = faker.helpers.arrayElement(["APARTMENT", "HOUSE", "STUDIO"] as const);
     const adjective = faker.helpers.arrayElement(NOUNS[type].adjectives);
-    const title = `${adjective} ${NOUNS[type].noun} – ${city}`;
+    const title = `${adjective} ${NOUNS[type].noun} – ${district}`;
     const description = faker.helpers.arrayElement(DESCRIPTIONS);
     const address = `${faker.location.street()} ${faker.location.buildingNumber()}`;
 
