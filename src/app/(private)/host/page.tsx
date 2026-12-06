@@ -1,15 +1,22 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Plus } from "lucide-react";
 import { getHostListings } from "@/lib/data/listings";
-import { hideListing } from "@/features/host/actions";
+import { hideListing, restoreListing } from "@/features/host/actions";
 import { ListingStatus } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/session";
-import { HostBookings } from "@/features/host/host-bookings"
+import { isDemoUser } from "@/lib/demo";
+import { HostBookings } from "@/features/host/host-bookings";
+import { DemoNotice } from "@/features/host/demo-notice";
+
+export const metadata: Metadata = { title: "Panel gospodarza" };
+
 async function HostListings() {
- const user = await requireUser();
+  const user = await requireUser();
   const listings = await getHostListings(user.id);
+  const readOnly = isDemoUser(user);
 
   if (listings.length === 0) {
     return (
@@ -42,13 +49,7 @@ async function HostListings() {
                   <div className="flex items-center gap-3">
                     <span className="relative h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-subtle">
                       {listing.images[0] && (
-                        <Image
-                          src={listing.images[0]}
-                          alt=""
-                          fill
-                          sizes="56px"
-                          className="object-cover"
-                        />
+                        <Image src={listing.images[0]} alt="" fill sizes="56px" className="object-cover" />
                       )}
                     </span>
                     <span className="font-bold">{listing.title}</span>
@@ -59,9 +60,7 @@ async function HostListings() {
                 <td className="px-5 py-3.5">
                   <span
                     className={`rounded-full px-2.5 py-1 text-[13px] font-bold ${
-                      active
-                        ? "bg-success-soft text-success"
-                        : "bg-subtle text-muted-foreground"
+                      active ? "bg-success-soft text-success" : "bg-subtle text-muted-foreground"
                     }`}
                   >
                     {active ? "Aktywne" : "Ukryte"}
@@ -69,19 +68,31 @@ async function HostListings() {
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="flex items-center justify-end gap-4">
-                    <Link
-                      href={`/host/listings/${listing.id}/edit`}
-                      className="font-bold hover:text-primary"
-                    >
+                    <Link href={`/host/listings/${listing.id}/edit`} className="font-bold hover:text-primary">
                       Edytuj
                     </Link>
-                    {active && (
+                    {!readOnly && active && listing._count.bookings === 0 && (
                       <form action={hideListing.bind(null, listing.id)}>
                         <button
                           type="submit"
                           className="font-bold text-muted-foreground hover:text-destructive"
                         >
                           Ukryj
+                        </button>
+                      </form>
+                    )}
+                    {!readOnly && active && listing._count.bookings > 0 && (
+                      <span
+                        className="text-[13px] text-muted-foreground"
+                        title="Ogłoszenie ma nadchodzące rezerwacje. Ukryjesz je po ich zakończeniu."
+                      >
+                        Ma rezerwacje
+                      </span>
+                    )}
+                    {!readOnly && !active && (
+                      <form action={restoreListing.bind(null, listing.id)}>
+                        <button type="submit" className="font-bold text-primary hover:underline">
+                          Przywróć
                         </button>
                       </form>
                     )}
@@ -109,6 +120,9 @@ export default function HostPage() {
           Dodaj ogłoszenie
         </Link>
       </div>
+      <Suspense>
+        <DemoNotice />
+      </Suspense>
       <Suspense fallback={<p className="text-muted-foreground">Ładowanie…</p>}>
         <HostBookings />
       </Suspense>

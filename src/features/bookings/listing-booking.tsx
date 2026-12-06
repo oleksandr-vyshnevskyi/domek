@@ -46,9 +46,7 @@ export function ListingBookingProvider({
     initialRange(initialFrom, initialTo, initialBooked),
   );
 
-  return (
-    <BookingContext value={{ range, setRange, booked, isFetching, isError }}>{children}</BookingContext>
-  );
+  return <BookingContext value={{ range, setRange, booked, isFetching, isError }}>{children}</BookingContext>;
 }
 
 export function AvailabilityCalendar() {
@@ -92,9 +90,7 @@ export function AvailabilityCalendar() {
             Wyczyść daty
           </button>
         )}
-        {isError && (
-          <span className="text-destructive">Nie udało się odświeżyć dostępności.</span>
-        )}
+        {isError && <span className="text-destructive">Nie udało się odświeżyć dostępności.</span>}
       </div>
     </section>
   );
@@ -108,7 +104,13 @@ type WidgetProps = {
   initialGuests?: number;
 };
 
-export function BookingWidget({ listingId, pricePerNight, cleaningFee, maxGuests, initialGuests }: WidgetProps) {
+export function BookingWidget({
+  listingId,
+  pricePerNight,
+  cleaningFee,
+  maxGuests,
+  initialGuests,
+}: WidgetProps) {
   const { range } = useListingBooking();
   const [guests, setGuests] = useState(String(Math.min(initialGuests ?? 1, maxGuests)));
 
@@ -137,7 +139,10 @@ export function BookingWidget({ listingId, pricePerNight, cleaningFee, maxGuests
       </p>
 
       <div className="overflow-hidden rounded-xl border border-field">
-        <a href="#dostepnosc" className="grid grid-cols-2 border-b border-field text-foreground hover:bg-subtle hover:text-foreground">
+        <a
+          href="#dostepnosc"
+          className="grid grid-cols-2 border-b border-field text-foreground hover:bg-subtle hover:text-foreground"
+        >
           <span className={`${dateBox} border-r border-field`}>
             <span className={dateLabel}>Przyjazd</span>
             <span className={from ? "text-[15px]" : "text-[15px] text-muted-foreground"}>

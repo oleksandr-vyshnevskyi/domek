@@ -52,17 +52,11 @@ export function UserDropdown({ name, email, image, isHost, isAdmin }: Props) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/account/bookings" />}>
-          Moje rezerwacje
-        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/account/bookings" />}>Moje rezerwacje</DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/host" />}>
           {isHost ? "Panel gospodarza" : "Zostań gospodarzem"}
         </DropdownMenuItem>
-        {isAdmin && (
-          <DropdownMenuItem render={<Link href="/admin" />}>
-            Panel administratora
-          </DropdownMenuItem>
-        )}
+        {isAdmin && <DropdownMenuItem render={<Link href="/admin" />}>Panel administratora</DropdownMenuItem>}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut}>Wyloguj się</DropdownMenuItem>
       </DropdownMenuContent>

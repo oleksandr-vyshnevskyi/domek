@@ -10,8 +10,8 @@ export function BecomeHost() {
       </span>
       <h1 className="text-[34px] leading-tight">Zostań gospodarzem</h1>
       <p className="text-[17px] leading-relaxed text-muted-foreground">
-        Dodawaj swoje mieszkania, ustalaj ceny i zarządzaj ogłoszeniami w jednym miejscu.
-        Możesz zacząć od razu, bez dodatkowej weryfikacji.
+        Dodawaj swoje mieszkania, ustalaj ceny i zarządzaj ogłoszeniami w jednym miejscu. Możesz zacząć od
+        razu, bez dodatkowej weryfikacji.
       </p>
       <form action={becomeHost}>
         <Button type="submit" size="lg">

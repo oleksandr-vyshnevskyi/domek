@@ -10,7 +10,7 @@ describe("parseSearchParams", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
-  
+
   test("pusty URL → wartości domyślne", () => {
     const filters = parseSearchParams({});
     expect(filters.sort).toBe("recommended");

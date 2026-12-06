@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import TextPage from "@/components/layout/text-page";
 
-export const metadata: Metadata = { title: "Kontakt · Domek" };
+export const metadata: Metadata = { title: "Kontakt" };
 
 const linkClass = "font-bold text-primary hover:underline";
 

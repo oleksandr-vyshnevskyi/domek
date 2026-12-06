@@ -16,22 +16,12 @@ type Props = {
   submitLabel: string;
 };
 
-function Field({
-  label,
-  errors,
-  children,
-}: {
-  label: string;
-  errors?: string[];
-  children: ReactNode;
-}) {
+function Field({ label, errors, children }: { label: string; errors?: string[]; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm font-bold">
       <span>{label}</span>
       {children}
-      {errors?.[0] && (
-        <span className="text-[13px] font-semibold text-destructive">{errors[0]}</span>
-      )}
+      {errors?.[0] && <span className="text-[13px] font-semibold text-destructive">{errors[0]}</span>}
     </label>
   );
 }
@@ -50,8 +40,7 @@ export default function ListingForm({ action, initialValues, submitLabel }: Prop
     values: initialValues,
   });
   const errors = state.errors ?? {};
-  const value = (name: string, fallback = "") =>
-    (state.values?.[name] as string | undefined) ?? fallback;
+  const value = (name: string, fallback = "") => (state.values?.[name] as string | undefined) ?? fallback;
   const selectedAmenities = (state.values?.amenities as string[] | undefined) ?? [];
   const invalid = (name: string) => (errors[name]?.length ? true : undefined);
   const initialImages = (state.values?.images as string[] | undefined) ?? [];
@@ -82,11 +71,7 @@ export default function ListingForm({ action, initialValues, submitLabel }: Prop
         </Field>
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Typ" errors={errors.type}>
-            <select
-              name="type"
-              defaultValue={value("type", "APARTMENT")}
-              className={inputClass}
-            >
+            <select name="type" defaultValue={value("type", "APARTMENT")} className={inputClass}>
               <option value="APARTMENT">Mieszkanie</option>
               <option value="HOUSE">Dom</option>
               <option value="STUDIO">Studio</option>

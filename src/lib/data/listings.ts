@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { ListingStatus, Prisma } from "@/generated/prisma/client";
 import { ACTIVE_STATUSES } from "@/lib/data/bookings";
@@ -21,7 +22,18 @@ export async function getHostListingById(id: string, ownerId: string) {
 }
 
 export async function getHostListings(ownerId: string) {
-  return prisma.listing.findMany({ where: { ownerId }, orderBy: { id: "desc" } });
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  return prisma.listing.findMany({
+    where: { ownerId },
+    orderBy: { id: "desc" },
+    include: {
+      _count: {
+        select: { bookings: { where: { status: { in: ACTIVE_STATUSES }, endDate: { gt: today } } } },
+      },
+    },
+  });
 }
 
 export async function getListings() {
@@ -31,13 +43,13 @@ export async function getListings() {
   });
 }
 
-export async function getListingById(id: string) {
+export const getListingById = cache(async (id: string) => {
   const numericId = parseId(id);
   if (!numericId) return null;
   const listing = await prisma.listing.findUnique({ where: { id: numericId } });
   if (!listing || listing.status !== ListingStatus.ACTIVE) return null;
   return listing;
-}
+});
 
 export async function getAllListings() {
   return prisma.listing.findMany({

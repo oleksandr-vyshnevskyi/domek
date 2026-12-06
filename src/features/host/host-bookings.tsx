@@ -3,6 +3,7 @@ import { requireHost } from "@/lib/session";
 import { getHostBookings } from "@/lib/data/bookings";
 import { confirmBooking, rejectBooking } from "@/features/bookings/actions";
 import { formatBookingDate } from "@/lib/dates";
+import { ListingStatus } from "@/generated/prisma/client";
 
 type HostBooking = Awaited<ReturnType<typeof getHostBookings>>[number];
 
@@ -10,12 +11,16 @@ function BookingRow({ booking, actions }: { booking: HostBooking; actions: boole
   return (
     <li className="flex flex-col gap-4 rounded-card border border-border bg-card p-4 sm:flex-row sm:items-center">
       <div className="flex flex-1 flex-col gap-1">
-        <Link href={`/listings/${booking.listing.id}`} className="font-bold hover:text-primary">
-          {booking.listing.title}
-        </Link>
+        {booking.listing.status === ListingStatus.ACTIVE ? (
+          <Link href={`/listings/${booking.listing.id}`} className="font-bold hover:text-primary">
+            {booking.listing.title}
+          </Link>
+        ) : (
+          <span className="font-bold">{booking.listing.title}</span>
+        )}
         <span className="text-[15px] text-muted-foreground">
-          {booking.guest.name} · {formatBookingDate(booking.startDate)} – {formatBookingDate(booking.endDate)} ·{" "}
-          {booking.guests} {booking.guests === 1 ? "gość" : "gości"} · {booking.totalPrice} zł
+          {booking.guest.name} · {formatBookingDate(booking.startDate)} – {formatBookingDate(booking.endDate)}{" "}
+          · {booking.guests} {booking.guests === 1 ? "gość" : "gości"} · {booking.totalPrice} zł
         </span>
         {booking.message && (
           <p className="mt-1 rounded-xl bg-subtle px-3 py-2 text-[15px] italic">„{booking.message}”</p>
@@ -59,9 +64,7 @@ export async function HostBookings() {
   return (
     <>
       <section className="flex flex-col gap-3.5">
-        <h2 className="text-[22px]">
-          Prośby o rezerwację{pending.length > 0 && ` (${pending.length})`}
-        </h2>
+        <h2 className="text-[22px]">Prośby o rezerwację{pending.length > 0 && ` (${pending.length})`}</h2>
         {pending.length > 0 ? (
           <ul className="flex flex-col gap-3">
             {pending.map((b) => (

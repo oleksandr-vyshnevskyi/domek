@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getAllListings } from "@/lib/data/listings";
 import { setListingStatus } from "@/features/admin/actions";
 import { ListingStatus } from "@/generated/prisma/client";
+
+export const metadata: Metadata = { title: "Panel administratora" };
 
 async function AdminListings() {
   const listings = await getAllListings();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,6 +7,9 @@ import { ACTIVE_STATUSES, getGuestBookings } from "@/lib/data/bookings";
 import { cancelBooking } from "@/features/bookings/actions";
 import { BOOKING_STATUS, PAST_STATUS } from "@/features/bookings/booking-status";
 import { formatBookingDate } from "@/lib/dates";
+import { ListingStatus } from "@/generated/prisma/client";
+
+export const metadata: Metadata = { title: "Moje rezerwacje" };
 
 type GuestBooking = Awaited<ReturnType<typeof getGuestBookings>>[number];
 
@@ -35,12 +39,16 @@ function BookingCard({ booking, canCancel, isPast }: BookingCardProps) {
         <span className={`self-start rounded-full px-2.5 py-1 text-[13px] font-bold ${status.className}`}>
           {status.label}
         </span>
-        <Link href={`/listings/${booking.listing.id}`} className="text-[17px] font-bold hover:text-primary">
-          {booking.listing.title}
-        </Link>
+        {booking.listing.status === ListingStatus.ACTIVE ? (
+          <Link href={`/listings/${booking.listing.id}`} className="text-[17px] font-bold hover:text-primary">
+            {booking.listing.title}
+          </Link>
+        ) : (
+          <span className="text-[17px] font-bold">{booking.listing.title}</span>
+        )}
         <span className="text-[15px] text-muted-foreground">
-          {booking.listing.city} · {formatBookingDate(booking.startDate)} – {formatBookingDate(booking.endDate)} ·{" "}
-          {booking.guests} {booking.guests === 1 ? "gość" : "gości"}
+          {booking.listing.city} · {formatBookingDate(booking.startDate)} –{" "}
+          {formatBookingDate(booking.endDate)} · {booking.guests} {booking.guests === 1 ? "gość" : "gości"}
         </span>
       </div>
 
@@ -48,7 +56,10 @@ function BookingCard({ booking, canCancel, isPast }: BookingCardProps) {
         <span className="text-[17px] font-extrabold">{booking.totalPrice} zł</span>
         {canCancel && (
           <form action={cancelBooking.bind(null, booking.id)}>
-            <button type="submit" className="text-[15px] font-bold text-muted-foreground hover:text-destructive">
+            <button
+              type="submit"
+              className="text-[15px] font-bold text-muted-foreground hover:text-destructive"
+            >
               Anuluj
             </button>
           </form>

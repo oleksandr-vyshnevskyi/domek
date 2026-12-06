@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -162,9 +163,7 @@ async function ListingDetails({ params, searchParams }: Props) {
                   Wymeldowanie do {listing.checkOutUntil}
                 </span>
               </div>
-              {listing.rules && (
-                <p className="whitespace-pre-line leading-relaxed">{listing.rules}</p>
-              )}
+              {listing.rules && <p className="whitespace-pre-line leading-relaxed">{listing.rules}</p>}
             </section>
           </div>
 
@@ -205,6 +204,23 @@ async function ListingDetails({ params, searchParams }: Props) {
       </ListingBookingProvider>
     </div>
   );
+}
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { id } = await params;
+  const listing = await getListingById(id);
+  if (!listing) return { title: "Nie znaleziono ogłoszenia" };
+
+  const description = (listing.description ?? `${typeLabels[listing.type]} · ${listing.city}`).slice(0, 160);
+  return {
+    title: `${listing.title} · ${listing.city}`,
+    description,
+    openGraph: {
+      title: listing.title,
+      description,
+      images: listing.images[0] ? [{ url: listing.images[0] }] : undefined,
+    },
+  };
 }
 
 export default function ListingPage({ params, searchParams }: Props) {

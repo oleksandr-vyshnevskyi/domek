@@ -2,10 +2,7 @@ import { getListingById } from "@/lib/data/listings";
 import { getBookedRanges } from "@/lib/data/bookings";
 import { toDateString } from "@/lib/dates";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const listing = await getListingById(id);
 

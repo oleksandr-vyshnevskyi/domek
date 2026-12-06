@@ -5,36 +5,35 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-
-  --color-background: #FBF8F3;
-  --color-foreground: #1F2421;
-  --color-card: #FFFFFF;
-  --color-card-foreground: #1F2421;
-  --color-popover: #FFFFFF;
-  --color-popover-foreground: #1F2421;
-  --color-primary: #7A4A2A;
-  --color-primary-foreground: #FFFFFF;
-  --color-secondary: #F2E6DA;
-  --color-secondary-foreground: #5E3A20;
-  --color-accent: #F2E6DA;
-  --color-accent-foreground: #5E3A20;
-  --color-muted: #E7E0D5;
-  --color-muted-foreground: #4F5752;
-  --color-destructive: #A23A2A;
-  --color-border: #E7E0D5;
-  --color-input: #E7E0D5;
-  --color-ring: #7A4A2A;
-  --color-dark: #3B2A1F;
-  --color-darker: #2A1E16;
-  --color-on-dark-muted: #CDB8A3;
-  --color-gold: #E8C9A6;
-  --color-field: #DDD5C8;
-  --color-subtle: #EFE9DF;
-  --color-success-soft: #E3ECE6;
-  --color-warning: #6E4500;
-  --color-warning-soft: #FCEBC8;
-  --color-on-dark: #EADCCD;
-  --color-success: #24493A;
+  --color-background: #fbf8f3;
+  --color-foreground: #1f2421;
+  --color-card: #ffffff;
+  --color-card-foreground: #1f2421;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1f2421;
+  --color-primary: #7a4a2a;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f2e6da;
+  --color-secondary-foreground: #5e3a20;
+  --color-accent: #f2e6da;
+  --color-accent-foreground: #5e3a20;
+  --color-muted: #e7e0d5;
+  --color-muted-foreground: #4f5752;
+  --color-destructive: #a23a2a;
+  --color-border: #e7e0d5;
+  --color-input: #e7e0d5;
+  --color-ring: #7a4a2a;
+  --color-dark: #3b2a1f;
+  --color-darker: #2a1e16;
+  --color-on-dark-muted: #cdb8a3;
+  --color-gold: #e8c9a6;
+  --color-field: #ddd5c8;
+  --color-subtle: #efe9df;
+  --color-success-soft: #e3ece6;
+  --color-warning: #6e4500;
+  --color-warning-soft: #fcebc8;
+  --color-on-dark: #eadccd;
+  --color-success: #24493a;
 
   --font-sans: var(--font-manrope), system-ui, sans-serif;
 
@@ -96,18 +95,21 @@
 }
 
 @layer base {
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     @apply font-extrabold;
   }
-  a, button {
+  a,
+  button {
     @apply cursor-pointer;
   }
   ::selection {
     @apply bg-secondary text-secondary-foreground;
   }
   body {
-     @apply bg-background text-foreground;
-   }
+    @apply bg-background text-foreground;
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -117,7 +119,6 @@
 }
 
 :root {
-
   --background: oklch(1 0 0);
 
   --foreground: oklch(0.145 0 0);
@@ -184,7 +185,6 @@
 }
 
 .dark {
-
   --background: oklch(0.145 0 0);
 
   --foreground: oklch(0.985 0 0);

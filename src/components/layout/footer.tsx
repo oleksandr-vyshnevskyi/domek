@@ -32,9 +32,7 @@ export default function Footer() {
         <div className="grid gap-8 text-[15px] sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-2.5">
             <span className="text-xl font-extrabold text-white">Domek</span>
-            <p className="leading-relaxed text-on-dark-muted">
-              Noclegi od gospodarzy w całej Polsce.
-            </p>
+            <p className="leading-relaxed text-on-dark-muted">Noclegi od gospodarzy w całej Polsce.</p>
           </div>
 
           {sections.map((section) => (

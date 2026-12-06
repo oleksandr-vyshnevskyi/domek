@@ -28,5 +28,4 @@ describe("HeroSearchForm", () => {
 
     expect(push).toHaveBeenCalledWith("/search");
   });
-
 });

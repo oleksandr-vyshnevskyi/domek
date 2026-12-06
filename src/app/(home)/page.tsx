@@ -92,14 +92,7 @@ export default function HomePage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-dark text-white">
-        <Image
-          src="/hero.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
+        <Image src="/hero.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-[rgba(30,20,14,0.58)]" />
         <div className={`${container} flex flex-col gap-6 py-16 sm:py-24 lg:pt-28 lg:pb-24`}>
           <p className="text-sm font-bold tracking-[0.08em] text-gold uppercase">Noclegi w całej Polsce</p>
@@ -132,7 +125,9 @@ export default function HomePage() {
       <section className={`${container} pb-16`}>
         <div className="flex flex-col items-start justify-between gap-6 rounded-block bg-secondary p-8 sm:flex-row sm:items-center sm:p-10">
           <div className="flex flex-col gap-2">
-            <h2 className="text-2xl text-secondary-foreground sm:text-[28px]">Masz mieszkanie do wynajęcia?</h2>
+            <h2 className="text-2xl text-secondary-foreground sm:text-[28px]">
+              Masz mieszkanie do wynajęcia?
+            </h2>
             <p className="text-[17px] text-secondary-foreground/85">
               Dodaj ogłoszenie za darmo i zarządzaj rezerwacjami w jednym miejscu.
             </p>

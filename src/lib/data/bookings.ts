@@ -39,11 +39,12 @@ export async function getGuestBookings(guestId: string) {
   return prisma.booking.findMany({
     where: { guestId },
     include: {
-      listing: { select: { id: true, title: true, city: true, images: true } },
+      listing: { select: { id: true, title: true, city: true, images: true, status: true } },
     },
     orderBy: { startDate: "asc" },
   });
 }
+
 export async function getHostBookings(ownerId: string) {
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
@@ -55,7 +56,7 @@ export async function getHostBookings(ownerId: string) {
       endDate: { gt: today },
     },
     include: {
-      listing: { select: { id: true, title: true } },
+      listing: { select: { id: true, title: true, status: true } },
       guest: { select: { name: true } },
     },
     orderBy: { startDate: "asc" },

@@ -24,10 +24,7 @@ const numberClass =
 
 function countActive(filters: SearchFilters) {
   return (
-    filters.types.length +
-    filters.amenities.length +
-    (filters.minPrice ? 1 : 0) +
-    (filters.maxPrice ? 1 : 0)
+    filters.types.length + filters.amenities.length + (filters.minPrice ? 1 : 0) + (filters.maxPrice ? 1 : 0)
   );
 }
 
@@ -48,9 +45,7 @@ export function FiltersPanel({ filters }: { filters: SearchFilters }) {
     const types = data.getAll("type").map(String) as SearchFilters["types"];
     const amenities = data.getAll("amenities").map(String) as SearchFilters["amenities"];
     setOpen(false);
-    router.push(
-      buildSearchUrl(filtersToParams(filters, { minPrice, maxPrice, types, amenities, page: 1 })),
-    );
+    router.push(buildSearchUrl(filtersToParams(filters, { minPrice, maxPrice, types, amenities, page: 1 })));
   }
 
   const renderAmenity = (key: AmenityKey) => (
@@ -75,10 +70,16 @@ export function FiltersPanel({ filters }: { filters: SearchFilters }) {
         aria-controls="search-filters"
         className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card text-[15px] font-bold lg:hidden"
       >
-        {open ? <X className="size-4" aria-hidden="true" /> : <SlidersHorizontal className="size-4" aria-hidden="true" />}
+        {open ? (
+          <X className="size-4" aria-hidden="true" />
+        ) : (
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+        )}
         {open ? "Zamknij filtry" : "Filtry"}
         {active > 0 && !open && (
-          <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{active}</span>
+          <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+            {active}
+          </span>
         )}
       </button>
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
@@ -36,15 +37,26 @@ function activeChips(filters: SearchFilters) {
     buildSearchUrl(filtersToParams(filters, { ...overrides, page: 1 }));
 
   if (filters.guests) {
-    chips.push({ label: `${filters.guests}+ ${plural(filters.guests, "gość", "gości", "gości")}`, href: without({ guests: undefined }) });
+    chips.push({
+      label: `${filters.guests}+ ${plural(filters.guests, "gość", "gości", "gości")}`,
+      href: without({ guests: undefined }),
+    });
   }
-  if (filters.minPrice) chips.push({ label: `od ${filters.minPrice} zł`, href: without({ minPrice: undefined }) });
-  if (filters.maxPrice) chips.push({ label: `do ${filters.maxPrice} zł`, href: without({ maxPrice: undefined }) });
+  if (filters.minPrice)
+    chips.push({ label: `od ${filters.minPrice} zł`, href: without({ minPrice: undefined }) });
+  if (filters.maxPrice)
+    chips.push({ label: `do ${filters.maxPrice} zł`, href: without({ maxPrice: undefined }) });
   for (const type of filters.types) {
-    chips.push({ label: TYPE_LABELS[type], href: without({ types: filters.types.filter((t) => t !== type) }) });
+    chips.push({
+      label: TYPE_LABELS[type],
+      href: without({ types: filters.types.filter((t) => t !== type) }),
+    });
   }
   for (const key of filters.amenities) {
-    chips.push({ label: AMENITIES[key], href: without({ amenities: filters.amenities.filter((a) => a !== key) }) });
+    chips.push({
+      label: AMENITIES[key],
+      href: without({ amenities: filters.amenities.filter((a) => a !== key) }),
+    });
   }
   return chips;
 }
@@ -142,7 +154,11 @@ async function SearchResults({ filters }: { filters: SearchFilters }) {
               : "Spróbuj zmienić daty, liczbę gości albo usunąć część filtrów."}
           </p>
           <Link
-            href={filters.page > 1 && total > 0 ? buildSearchUrl(filtersToParams(filters, { page: 1 })) : resetHref}
+            href={
+              filters.page > 1 && total > 0
+                ? buildSearchUrl(filtersToParams(filters, { page: 1 }))
+                : resetHref
+            }
             className="font-bold text-primary hover:underline"
           >
             {filters.page > 1 && total > 0 ? "Pierwsza strona" : "Wyczyść filtry"}
@@ -166,6 +182,14 @@ async function SearchResults({ filters }: { filters: SearchFilters }) {
       <Pagination filters={filters} pageCount={pageCount} />
     </>
   );
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { city } = parseSearchParams(await searchParams);
+  return {
+    title: city ? `Noclegi: ${city}` : "Wyszukiwanie noclegów",
+    alternates: { canonical: "/search" },
+  };
 }
 
 export default async function SearchPage({ searchParams }: Props) {

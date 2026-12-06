@@ -39,9 +39,7 @@ export function ListingCard({ listing, priority = false }: Props) {
         </span>
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="line-clamp-1 text-base leading-snug group-hover:text-primary">
-          {listing.title}
-        </h3>
+        <h3 className="line-clamp-1 text-base leading-snug group-hover:text-primary">{listing.title}</h3>
         <p className="text-sm text-muted-foreground">{listing.city}</p>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">

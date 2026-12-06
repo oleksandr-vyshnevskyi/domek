@@ -20,7 +20,7 @@ describe("bookingSchema", () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["guests"]);
   });
-  test("goście: \"2\" → liczba 2", () => {
+  test('goście: "2" → liczba 2', () => {
     const result = bookingSchema.safeParse({ ...valid, guests: "2" });
     expect(result.success).toBe(true);
     expect(result.data?.guests).toEqual(2);

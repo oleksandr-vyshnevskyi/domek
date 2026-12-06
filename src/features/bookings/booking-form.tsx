@@ -9,11 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useQueryClient } from "@tanstack/react-query";
 import { createBooking, type BookingState } from "@/features/bookings/actions";
-import {
-  availabilityKey,
-  useAvailability,
-  type BookedRange,
-} from "@/features/bookings/use-availability";
+import { availabilityKey, useAvailability, type BookedRange } from "@/features/bookings/use-availability";
 import { formatShortDate, pluralNights, toLocalDateString } from "@/lib/dates";
 import { countNights, initialRange, isDayDisabled } from "@/features/bookings/availability";
 
@@ -43,16 +39,13 @@ export function BookingForm({
   const queryClient = useQueryClient();
   const { data: booked, isFetching, isError } = useAvailability(listingId, initialBooked);
 
-  const [state, formAction, pending] = useActionState(
-    async (prevState: BookingState, formData: FormData) => {
-      const result = await createBooking(listingId, prevState, formData);
-      if (result.message) {
-        await queryClient.invalidateQueries({ queryKey: availabilityKey(listingId) });
-      }
-      return result;
-    },
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(async (prevState: BookingState, formData: FormData) => {
+    const result = await createBooking(listingId, prevState, formData);
+    if (result.message) {
+      await queryClient.invalidateQueries({ queryKey: availabilityKey(listingId) });
+    }
+    return result;
+  }, initialState);
   const [range, setRange] = useState<DateRange | undefined>(() =>
     initialRange(initialFrom, initialTo, initialBooked),
   );
@@ -83,10 +76,8 @@ export function BookingForm({
           className="rounded-card border border-border bg-card p-4"
         />
         <div className="flex items-center gap-4 text-sm">
-          {choosingCheckout && (
-            <span className="text-muted-foreground">Teraz wybierz datę wyjazdu.</span>
-          )}
-                    {isFetching && <span className="text-muted-foreground">Sprawdzam dostępność…</span>}
+          {choosingCheckout && <span className="text-muted-foreground">Teraz wybierz datę wyjazdu.</span>}
+          {isFetching && <span className="text-muted-foreground">Sprawdzam dostępność…</span>}
           {from && (
             <button
               type="button"
@@ -97,7 +88,7 @@ export function BookingForm({
             </button>
           )}
         </div>
-                {isError && (
+        {isError && (
           <p className="text-sm text-destructive">
             Nie udało się odświeżyć dostępności. Pokazujemy ostatnie znane terminy.
           </p>
@@ -142,11 +133,17 @@ export function BookingForm({
         {nights > 0 && from && to ? (
           <dl className="flex flex-col gap-2 border-t border-border pt-4 text-[15px]">
             <div className="flex justify-between">
-              <dt>{formatShortDate(from)} → {formatShortDate(to)}</dt>
-              <dd>{nights} {pluralNights(nights)}</dd>
+              <dt>
+                {formatShortDate(from)} → {formatShortDate(to)}
+              </dt>
+              <dd>
+                {nights} {pluralNights(nights)}
+              </dd>
             </div>
             <div className="flex justify-between">
-              <dt>{pricePerNight} zł × {nights} {pluralNights(nights)}</dt>
+              <dt>
+                {pricePerNight} zł × {nights} {pluralNights(nights)}
+              </dt>
               <dd>{nights * pricePerNight} zł</dd>
             </div>
             <div className="flex justify-between">

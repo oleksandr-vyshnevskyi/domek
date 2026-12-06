@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import TextPage from "@/components/layout/text-page";
 
-export const metadata: Metadata = { title: "Prywatność · Domek" };
+export const metadata: Metadata = { title: "Prywatność" };
 
 export default function PrywatnoscPage() {
   return (
@@ -13,8 +13,9 @@ export default function PrywatnoscPage() {
           title: "Jakie dane przechowujemy",
           body: (
             <p>
-              Imię, adres e-mail i zdjęcie profilowe (przy logowaniu przez Google), a także Twoje
-              rezerwacje i ogłoszenia. Hasła przechowujemy wyłącznie w postaci zahashowanej, więc nikt nie może ich odczytać.
+              Imię, adres e-mail i zdjęcie profilowe (przy logowaniu przez Google), a także Twoje rezerwacje i
+              ogłoszenia. Hasła przechowujemy wyłącznie w postaci zahashowanej, więc nikt nie może ich
+              odczytać.
             </p>
           ),
         },
@@ -22,8 +23,8 @@ export default function PrywatnoscPage() {
           title: "Kto widzi Twoje dane",
           body: (
             <p>
-              Gospodarz widzi tylko Twoje imię, daty pobytu, liczbę gości i wiadomość do rezerwacji.
-              Nie udostępniamy danych osobom trzecim.
+              Gospodarz widzi tylko Twoje imię, daty pobytu, liczbę gości i wiadomość do rezerwacji. Nie
+              udostępniamy danych osobom trzecim.
             </p>
           ),
         },

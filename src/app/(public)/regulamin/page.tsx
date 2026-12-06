@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import TextPage from "@/components/layout/text-page";
 
-export const metadata: Metadata = { title: "Regulamin · Domek" };
+export const metadata: Metadata = { title: "Regulamin" };
 
 export default function RegulaminPage() {
   return (
@@ -13,8 +13,8 @@ export default function RegulaminPage() {
           title: "Konta i role",
           body: (
             <p>
-              Każdy użytkownik może rezerwować noclegi. Po kliknięciu „Zostań gospodarzem” może też
-              dodawać własne ogłoszenia i odpowiadać na prośby o rezerwację.
+              Każdy użytkownik może rezerwować noclegi. Po kliknięciu „Zostań gospodarzem” może też dodawać
+              własne ogłoszenia i odpowiadać na prośby o rezerwację.
             </p>
           ),
         },
